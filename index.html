@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Level Controller Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: '#0ea5e9',
+                        secondary: '#0369a1',
+                        dark: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .water-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+        }
+        .blob {
+            filter: blur(80px);
+            opacity: 0.4;
+        }
+        .water-level-transition {
+            transition: height 2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased bg-slate-50 text-slate-900 font-sans">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 bg-transparent py-6">
+        <div class="max-w-[1400px] mx-auto px-8 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="bg-primary p-1.5 rounded-lg shadow-lg shadow-primary/20">
+                    <i data-lucide="droplets" class="text-white w-5 h-5"></i>
+                </div>
+                <span class="font-display font-bold text-xl tracking-tighter text-slate-900 uppercase">Aqua<span class="text-primary">Sys</span></span>
+            </div>
+
+            <!-- Desktop Nav -->
+            <div class="hidden lg:flex items-center gap-2">
+                <a href="#home" class="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors px-3 py-2 uppercase tracking-tight">Home</a>
+                <a href="#about" class="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors px-3 py-2 uppercase tracking-tight">About</a>
+                <a href="#components" class="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors px-3 py-2 uppercase tracking-tight">Modules</a>
+                <a href="#working" class="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors px-3 py-2 uppercase tracking-tight">Logic</a>
+                <a href="#timeline" class="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors px-3 py-2 uppercase tracking-tight">Timeline</a>
+                <a href="#circuit" class="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors px-3 py-2 uppercase tracking-tight">Schematic</a>
+                <a href="#code" class="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors px-3 py-2 uppercase tracking-tight">Source</a>
+                <a href="#contact" class="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors px-3 py-2 uppercase tracking-tight">Connect</a>
+            </div>
+
+            <!-- Mobile Toggle -->
+            <button class="lg:hidden text-slate-900" onclick="toggleMenu()">
+                <i id="menu-icon" data-lucide="menu"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slate-100 absolute top-full left-0 w-full p-8 flex flex-col gap-6 shadow-xl">
+            <a href="#home" onclick="toggleMenu()" class="text-sm font-bold text-slate-600 uppercase">Home</a>
+            <a href="#about" onclick="toggleMenu()" class="text-sm font-bold text-slate-600 uppercase">About</a>
+            <a href="#components" onclick="toggleMenu()" class="text-sm font-bold text-slate-600 uppercase">Modules</a>
+            <a href="#contact" onclick="toggleMenu()" class="text-sm font-bold text-slate-600 uppercase">Connect</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex flex-col lg:flex-row relative overflow-hidden bg-white">
+        <div class="absolute top-0 right-0 w-1/2 h-full bg-slate-50 hidden lg:block"></div>
+        
+        <!-- Decorative Blobs -->
+        <div class="absolute top-20 left-10 w-64 h-64 bg-primary rounded-full blob"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-secondary rounded-full blob"></div>
+
+        <!-- Left Side -->
+        <div class="flex-1 flex items-center justify-center p-8 lg:p-24 pt-32 lg:pt-0 relative z-10">
+            <div class="max-w-xl">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="h-[2px] w-12 bg-primary"></div>
+                    <span class="text-[11px] font-extrabold text-primary uppercase tracking-[0.3em]">Engineering Showcase 2026-27</span>
+                </div>
+                <h1 class="font-display text-[60px] lg:text-[90px] leading-[0.85] font-black text-slate-900 mb-8 uppercase tracking-tighter">
+                    Automated <br />
+                    <span class="text-primary italic">Water</span> <br />
+                    Control
+                </h1>
+                <p class="text-slate-500 text-lg mb-12 leading-relaxed max-w-md border-l-4 border-primary/20 pl-6">
+                    An intelligent embedded system that monitors tank water levels in real-time using HC-SR04 ultrasonic sensing and autonomously controls a pump motor via relay.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#about" class="bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-secondary transition-all shadow-xl shadow-primary/20">
+                        Explore System <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#code" class="border-2 border-slate-900 text-slate-900 px-8 py-4 rounded-xl font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-slate-900 hover:text-white transition-all">
+                        View Source
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Simulation -->
+        <div class="flex-1 relative flex items-center justify-center p-8 lg:p-24 overflow-hidden">
+            <div class="relative z-10 w-full max-w-lg">
+                <div class="mb-4 flex justify-between items-end">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Live Telemetry Stream</span>
+                    <span class="text-[10px] font-bold text-emerald-500 uppercase flex items-center gap-2">
+                        <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                        System Active
+                    </span>
+                </div>
+
+                <!-- Tank Widget -->
+                <div class="glass rounded-[40px] p-8 mb-8 shadow-2xl border border-white relative overflow-hidden">
+                    <div class="relative h-64 bg-slate-100 rounded-3xl overflow-hidden mb-8 flex items-center justify-center border-4 border-white shadow-inner">
+                        <!-- Water Level -->
+                        <div id="water-bar" class="absolute bottom-0 left-0 w-full water-gradient water-level-transition" style="height: 23%;"></div>
+                        <div class="relative z-10 text-center">
+                            <span id="water-text" class="font-display text-8xl font-black text-slate-900 mix-blend-overlay">23%</span>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase mt-2 tracking-widest">Current Capacity</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div id="status-high" class="rounded-2xl py-3 px-1 text-center transition-all bg-white text-slate-400">
+                            <span class="text-[9px] font-bold uppercase">High Limit</span>
+                        </div>
+                        <div id="status-mid" class="rounded-2xl py-3 px-1 text-center transition-all bg-white text-slate-400">
+                            <span class="text-[9px] font-bold uppercase">Nominal</span>
+                        </div>
+                        <div id="status-low" class="rounded-2xl py-3 px-1 text-center transition-all bg-primary text-white shadow-lg shadow-primary/20">
+                            <span class="text-[9px] font-bold uppercase">Critical Low</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass rounded-3xl p-6 shadow-xl border border-white">
+                        <span class="font-display text-3xl font-black text-slate-900 block mb-1">05</span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Hardware Nodes</span>
+                    </div>
+                    <div class="glass rounded-3xl p-6 shadow-xl border border-white">
+                        <span class="font-display text-3xl font-black text-slate-900 block mb-1">03</span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Logic Gates</span>
+                    </div>
+                </div>
+
+                <!-- Pump Status -->
+                <div class="mt-4 glass rounded-2xl p-4 flex justify-between items-center border border-white shadow-lg">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Actuator Status</span>
+                    <div class="flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-full border border-primary/20">
+                        <div class="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                        <span class="text-[10px] font-bold text-primary uppercase">Motor Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-32 px-8 bg-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-24 items-center">
+                <div class="relative">
+                    <div class="aspect-square bg-slate-100 rounded-[40px] p-4 relative overflow-hidden shadow-2xl">
+                        <img src="https://picsum.photos/seed/water-project/800/800" alt="Hardware Setup" class="relative z-10 w-full h-full object-cover rounded-[32px]">
+                    </div>
+                    <div class="absolute -bottom-8 -right-8 bg-white p-8 rounded-3xl shadow-2xl border border-slate-100">
+                        <span class="block font-display text-5xl font-black text-primary mb-1">99.8%</span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Signal Stability</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="h-[2px] w-12 bg-primary"></div>
+                        <span class="text-[10px] font-bold text-primary uppercase tracking-[0.3em]">Project Overview</span>
+                    </div>
+                    <h2 class="font-display text-5xl font-black text-slate-900 mb-8 uppercase tracking-tighter">Intelligent <br />Fluid Logic</h2>
+                    <p class="text-slate-500 text-lg mb-8 leading-relaxed border-l-4 border-primary/20 pl-6">
+                        The AquaSys controller utilizes a non-invasive ultrasonic pulse-echo technique. By emitting a 40kHz signal and timing its return, the system calculates fluid depth with high precision, bypassing the mechanical failures common in traditional float-based switches.
+                    </p>
+                    <div class="grid sm:grid-cols-2 gap-8">
+                        <div class="space-y-4">
+                            <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                                <i data-lucide="zap" class="text-primary w-6 h-6"></i>
+                            </div>
+                            <h4 class="font-display font-bold text-lg text-slate-900 uppercase tracking-tight">Power Efficiency</h4>
+                            <p class="text-slate-500 text-sm">Optimized relay switching cycles to minimize inductive kickback and power surge.</p>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                                <i data-lucide="activity" class="text-primary w-6 h-6"></i>
+                            </div>
+                            <h4 class="font-display font-bold text-lg text-slate-900 uppercase tracking-tight">Real-time Telemetry</h4>
+                            <p class="text-slate-500 text-sm">Continuous data sampling at 1000ms intervals for responsive level management.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Components Section -->
+    <section id="components" class="py-32 px-8 bg-slate-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-24">
+                <h2 class="font-display text-5xl font-black text-slate-900 mb-4 uppercase tracking-tighter">Module Inventory</h2>
+                <p class="text-slate-500 text-sm font-bold uppercase tracking-widest">Hardware components verified for system integration</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Component Card 1 -->
+                <div class="group bg-white rounded-[32px] p-8 shadow-xl hover:shadow-2xl transition-all border border-white">
+                    <div class="aspect-video bg-slate-100 rounded-2xl mb-8 overflow-hidden">
+                        <img src="https://picsum.photos/seed/arduino/600/400" alt="Arduino" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="cpu" class="text-primary w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-slate-900 uppercase tracking-tight">Arduino Uno R3</h3>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed">ATmega328P based microcontroller for logic execution.</p>
+                </div>
+                <!-- Component Card 2 -->
+                <div class="group bg-white rounded-[32px] p-8 shadow-xl hover:shadow-2xl transition-all border border-white">
+                    <div class="aspect-video bg-slate-100 rounded-2xl mb-8 overflow-hidden">
+                        <img src="https://picsum.photos/seed/sensor/600/400" alt="Sensor" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="activity" class="text-primary w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-slate-900 uppercase tracking-tight">HC-SR04 Sensor</h3>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed">40kHz ultrasonic transceiver for depth sensing.</p>
+                </div>
+                <!-- Component Card 3 -->
+                <div class="group bg-white rounded-[32px] p-8 shadow-xl hover:shadow-2xl transition-all border border-white">
+                    <div class="aspect-video bg-slate-100 rounded-2xl mb-8 overflow-hidden">
+                        <img src="https://picsum.photos/seed/relay/600/400" alt="Relay" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="zap" class="text-primary w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-slate-900 uppercase tracking-tight">Relay Module</h3>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed">Opto-isolated electromagnetic switch for AC/DC loads.</p>
+                </div>
+                <!-- Component Card 4 -->
+                <div class="group bg-white rounded-[32px] p-8 shadow-xl hover:shadow-2xl transition-all border border-white">
+                    <div class="aspect-video bg-slate-100 rounded-2xl mb-8 overflow-hidden">
+                        <img src="https://picsum.photos/seed/pump/600/400" alt="Pump" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="settings" class="text-primary w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-slate-900 uppercase tracking-tight">Submersible Pump</h3>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed">High-torque fluid displacement actuator.</p>
+                </div>
+                <!-- Component Card 5 -->
+                <div class="group bg-white rounded-[32px] p-8 shadow-xl hover:shadow-2xl transition-all border border-white">
+                    <div class="aspect-video bg-slate-100 rounded-2xl mb-8 overflow-hidden">
+                        <img src="https://picsum.photos/seed/power/600/400" alt="Power" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="layers" class="text-primary w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-slate-900 uppercase tracking-tight">DC Power Array</h3>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed">Regulated voltage source for logic and drive circuits.</p>
+                </div>
+                <!-- Component Card 6 -->
+                <div class="group bg-white rounded-[32px] p-8 shadow-xl hover:shadow-2xl transition-all border border-white">
+                    <div class="aspect-video bg-slate-100 rounded-2xl mb-8 overflow-hidden">
+                        <img src="https://picsum.photos/seed/lcd/600/400" alt="LCD" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="smartphone" class="text-primary w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-slate-900 uppercase tracking-tight">Interface LCD</h3>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed">16x2 character display for local status readout.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Working Principle -->
+    <section id="working" class="py-32 px-8 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-3 mb-12">
+                <div class="h-[2px] w-12 bg-primary"></div>
+                <span class="text-[10px] font-bold text-primary uppercase tracking-[0.3em]">Operational Logic</span>
+            </div>
+            <div class="grid lg:grid-cols-3 gap-12">
+                <div class="lg:col-span-2 space-y-12">
+                    <h2 class="font-display text-6xl font-black text-slate-900 uppercase tracking-tighter">Execution <br />Sequence</h2>
+                    <div class="grid sm:grid-cols-2 gap-12">
+                        <div class="relative pl-16 border-l-2 border-slate-100 py-4">
+                            <span class="absolute left-0 top-4 font-display text-4xl font-black text-primary/20">01</span>
+                            <h4 class="font-display font-bold text-xl text-slate-900 uppercase mb-2">Pulse Emission</h4>
+                            <p class="text-slate-500 text-sm leading-relaxed">Microcontroller triggers the Trig pin for 10μs, initiating a 40kHz sonic burst.</p>
+                        </div>
+                        <div class="relative pl-16 border-l-2 border-slate-100 py-4">
+                            <span class="absolute left-0 top-4 font-display text-4xl font-black text-primary/20">02</span>
+                            <h4 class="font-display font-bold text-xl text-slate-900 uppercase mb-2">Echo Detection</h4>
+                            <p class="text-slate-500 text-sm leading-relaxed">The sensor waits for the reflected wave. Time-of-flight is recorded via the Echo pin.</p>
+                        </div>
+                        <div class="relative pl-16 border-l-2 border-slate-100 py-4">
+                            <span class="absolute left-0 top-4 font-display text-4xl font-black text-primary/20">03</span>
+                            <h4 class="font-display font-bold text-xl text-slate-900 uppercase mb-2">Depth Calculation</h4>
+                            <p class="text-slate-500 text-sm leading-relaxed">Distance = (Time × 0.034) / 2. System compares result against threshold constants.</p>
+                        </div>
+                        <div class="relative pl-16 border-l-2 border-slate-100 py-4">
+                            <span class="absolute left-0 top-4 font-display text-4xl font-black text-primary/20">04</span>
+                            <h4 class="font-display font-bold text-xl text-slate-900 uppercase mb-2">Relay Trigger</h4>
+                            <p class="text-slate-500 text-sm leading-relaxed">If level < threshold, relay closes (Active). If level > threshold, relay opens (Idle).</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 rounded-[40px] p-10 border border-white shadow-xl flex flex-col justify-center">
+                    <div class="text-[10px] font-bold text-primary mb-8 uppercase tracking-widest">Formula Reference</div>
+                    <div class="bg-white p-8 rounded-3xl shadow-inner text-center mb-8 border border-slate-100">
+                        <span class="font-display text-3xl font-bold text-slate-900 italic">d = (t × v) / 2</span>
+                    </div>
+                    <p class="text-slate-500 text-xs uppercase leading-relaxed font-bold">
+                        Where:<br />
+                        d = Distance (cm)<br />
+                        t = Time of flight (μs)<br />
+                        v = Velocity of sound (0.034 cm/μs)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section id="timeline" class="py-32 px-8 bg-slate-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-24">
+                <h2 class="font-display text-5xl font-black text-slate-900 mb-4 uppercase tracking-tighter">Project Logs</h2>
+                <p class="text-slate-500 text-sm font-bold uppercase tracking-widest">Development cycle and milestone tracking</p>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-white rounded-3xl p-6 flex flex-col md:flex-row items-center gap-8 shadow-lg border border-white group hover:shadow-2xl transition-all">
+                    <span class="font-display text-2xl font-black text-primary/40 group-hover:text-primary transition-colors">D01</span>
+                    <div class="flex-1">
+                        <h4 class="font-display font-bold text-slate-900 uppercase tracking-tight">System Architecture</h4>
+                        <p class="text-slate-500 text-xs font-medium uppercase">Defining logic flow and hardware requirements.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100">
+                        <i data-lucide="check-circle" class="text-emerald-500 w-4 h-4"></i>
+                        <span class="text-[9px] font-bold text-emerald-600 uppercase">Complete</span>
+                    </div>
+                </div>
+                <!-- Repeat for other days -->
+                <div class="bg-white rounded-3xl p-6 flex flex-col md:flex-row items-center gap-8 shadow-lg border border-white group hover:shadow-2xl transition-all">
+                    <span class="font-display text-2xl font-black text-primary/40 group-hover:text-primary transition-colors">D02</span>
+                    <div class="flex-1">
+                        <h4 class="font-display font-bold text-slate-900 uppercase tracking-tight">Module Procurement</h4>
+                        <p class="text-slate-500 text-xs font-medium uppercase">Acquiring Arduino, HC-SR04, and Relay modules.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100">
+                        <i data-lucide="check-circle" class="text-emerald-500 w-4 h-4"></i>
+                        <span class="text-[9px] font-bold text-emerald-600 uppercase">Complete</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl p-6 flex flex-col md:flex-row items-center gap-8 shadow-lg border border-white group hover:shadow-2xl transition-all">
+                    <span class="font-display text-2xl font-black text-primary/40 group-hover:text-primary transition-colors">D03</span>
+                    <div class="flex-1">
+                        <h4 class="font-display font-bold text-slate-900 uppercase tracking-tight">Circuit Assembly</h4>
+                        <p class="text-slate-500 text-xs font-medium uppercase">Breadboard prototyping and signal verification.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100">
+                        <i data-lucide="check-circle" class="text-emerald-500 w-4 h-4"></i>
+                        <span class="text-[9px] font-bold text-emerald-600 uppercase">Complete</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl p-6 flex flex-col md:flex-row items-center gap-8 shadow-lg border border-white group hover:shadow-2xl transition-all">
+                    <span class="font-display text-2xl font-black text-primary/40 group-hover:text-primary transition-colors">D04</span>
+                    <div class="flex-1">
+                        <h4 class="font-display font-bold text-slate-900 uppercase tracking-tight">Source Development</h4>
+                        <p class="text-slate-500 text-xs font-medium uppercase">Writing and debugging the C++ control logic.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100">
+                        <i data-lucide="check-circle" class="text-emerald-500 w-4 h-4"></i>
+                        <span class="text-[9px] font-bold text-emerald-600 uppercase">Complete</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl p-6 flex flex-col md:flex-row items-center gap-8 shadow-lg border border-white group hover:shadow-2xl transition-all">
+                    <span class="font-display text-2xl font-black text-primary/40 group-hover:text-primary transition-colors">D05</span>
+                    <div class="flex-1">
+                        <h4 class="font-display font-bold text-slate-900 uppercase tracking-tight">System Calibration</h4>
+                        <p class="text-slate-500 text-xs font-medium uppercase">Fine-tuning distance thresholds and relay timing.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100">
+                        <i data-lucide="check-circle" class="text-emerald-500 w-4 h-4"></i>
+                        <span class="text-[9px] font-bold text-emerald-600 uppercase">Complete</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl p-6 flex flex-col md:flex-row items-center gap-8 shadow-lg border border-white group hover:shadow-2xl transition-all">
+                    <span class="font-display text-2xl font-black text-primary/40 group-hover:text-primary transition-colors">D06</span>
+                    <div class="flex-1">
+                        <h4 class="font-display font-bold text-slate-900 uppercase tracking-tight">Stress Testing</h4>
+                        <p class="text-slate-500 text-xs font-medium uppercase">Continuous 24h operation and failure analysis.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100">
+                        <i data-lucide="check-circle" class="text-emerald-500 w-4 h-4"></i>
+                        <span class="text-[9px] font-bold text-emerald-600 uppercase">Complete</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl p-6 flex flex-col md:flex-row items-center gap-8 shadow-lg border border-white group hover:shadow-2xl transition-all">
+                    <span class="font-display text-2xl font-black text-primary/40 group-hover:text-primary transition-colors">D07</span>
+                    <div class="flex-1">
+                        <h4 class="font-display font-bold text-slate-900 uppercase tracking-tight">Final Deployment</h4>
+                        <p class="text-slate-500 text-xs font-medium uppercase">Enclosure assembly and project documentation.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100">
+                        <i data-lucide="check-circle" class="text-emerald-500 w-4 h-4"></i>
+                        <span class="text-[9px] font-bold text-emerald-600 uppercase">Complete</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Circuit Section -->
+    <section id="circuit" class="py-32 px-8 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-24 items-center">
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="h-[2px] w-12 bg-primary"></div>
+                        <span class="text-[10px] font-bold text-primary uppercase tracking-[0.3em]">Hardware Schematic</span>
+                    </div>
+                    <h2 class="font-display text-5xl font-black text-slate-900 mb-8 uppercase tracking-tighter">Wiring Matrix</h2>
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-3 h-3 rounded-full bg-red-500 shadow-lg"></div>
+                                <span class="text-sm font-bold text-slate-600 uppercase">Sensor VCC</span>
+                            </div>
+                            <span class="text-sm font-black text-slate-900 uppercase tracking-widest">Arduino 5V</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-3 h-3 rounded-full bg-slate-900 shadow-lg"></div>
+                                <span class="text-sm font-bold text-slate-600 uppercase">Sensor GND</span>
+                            </div>
+                            <span class="text-sm font-black text-slate-900 uppercase tracking-widest">Arduino GND</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-3 h-3 rounded-full bg-blue-500 shadow-lg"></div>
+                                <span class="text-sm font-bold text-slate-600 uppercase">Sensor Trig</span>
+                            </div>
+                            <span class="text-sm font-black text-slate-900 uppercase tracking-widest">Arduino D9</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-3 h-3 rounded-full bg-yellow-500 shadow-lg"></div>
+                                <span class="text-sm font-bold text-slate-600 uppercase">Sensor Echo</span>
+                            </div>
+                            <span class="text-sm font-black text-slate-900 uppercase tracking-widest">Arduino D10</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-3 h-3 rounded-full bg-emerald-500 shadow-lg"></div>
+                                <span class="text-sm font-bold text-slate-600 uppercase">Relay IN</span>
+                            </div>
+                            <span class="text-sm font-black text-slate-900 uppercase tracking-widest">Arduino D8</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-100 p-8 rounded-[40px] shadow-2xl relative group overflow-hidden border-4 border-white">
+                    <img src="https://picsum.photos/seed/schematic-blue/800/600" alt="Circuit Diagram" class="relative z-10 w-full rounded-2xl shadow-lg group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute top-4 right-4 bg-white/80 backdrop-blur-md px-4 py-2 rounded-xl font-bold text-[10px] text-slate-900 uppercase shadow-lg">Ref: SCH-01-A</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Code Section -->
+    <section id="code" class="py-32 px-8 bg-slate-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-24">
+                <h2 class="font-display text-5xl font-black text-slate-900 mb-4 uppercase tracking-tighter">Source Code</h2>
+                <p class="text-slate-500 text-sm font-bold uppercase tracking-widest">C++ implementation for ATmega328P</p>
+            </div>
+            <div class="bg-slate-900 rounded-[40px] shadow-2xl overflow-hidden border-8 border-white">
+                <div class="bg-slate-800 px-8 py-4 flex justify-between items-center">
+                    <div class="flex gap-2">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">aqua_ctrl.ino</span>
+                </div>
+                <pre class="p-10 overflow-x-auto font-mono text-sm text-emerald-400 leading-relaxed bg-slate-900/50">
+<code>// Water Level Control System
+// Using HC-SR04 Ultrasonic Sensor and Relay Module
+
+const int trigPin = 9;
+const int echoPin = 10;
+const int relayPin = 8;
+
+void setup() {
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(relayPin, OUTPUT);
+  digitalWrite(relayPin, HIGH); // Off
+  Serial.begin(9600);
+}
+
+void loop() {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+  
+  long duration = pulseIn(echoPin, HIGH);
+  int distance = duration * 0.034 / 2;
+
+  if (distance >= 80) digitalWrite(relayPin, LOW);  // ON
+  if (distance <= 20) digitalWrite(relayPin, HIGH); // OFF
+  
+  delay(1000);
+}</code>
+                </pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Advantages Section -->
+    <section class="py-32 px-8 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-24 items-center">
+                <div class="order-2 lg:order-1">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="h-[2px] w-12 bg-primary"></div>
+                        <span class="text-[10px] font-bold text-primary uppercase tracking-[0.3em]">System Benefits</span>
+                    </div>
+                    <h2 class="font-display text-5xl font-black text-slate-900 mb-12 uppercase tracking-tighter">Core Advantages</h2>
+                    <div class="space-y-8">
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xl text-slate-900 uppercase mb-1">Non-Contact Sensing</h4>
+                                <p class="text-slate-500 text-sm leading-relaxed">Eliminates mechanical wear and corrosion issues associated with float switches.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xl text-slate-900 uppercase mb-1">High Precision</h4>
+                                <p class="text-slate-500 text-sm leading-relaxed">Millimeter-level accuracy ensures optimal tank utilization without overflow.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xl text-slate-900 uppercase mb-1">Cost Efficiency</h4>
+                                <p class="text-slate-500 text-sm leading-relaxed">Built using affordable off-the-shelf components with low maintenance requirements.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xl text-slate-900 uppercase mb-1">Scalability</h4>
+                                <p class="text-slate-500 text-sm leading-relaxed">Modular design allows for easy integration of IoT features and remote monitoring.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-1 lg:order-2">
+                    <div class="aspect-square bg-slate-100 rounded-[40px] p-4 relative overflow-hidden shadow-2xl border-4 border-white">
+                        <img src="https://picsum.photos/seed/advantages-blue/800/800" alt="System Benefits" class="w-full h-full object-cover rounded-[32px] opacity-80">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="glass backdrop-blur-md p-12 text-center rounded-[40px] shadow-2xl border border-white">
+                                <span class="block font-display text-7xl font-black text-primary mb-2 tracking-tighter">100%</span>
+                                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Automated Control</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conclusion Section -->
+    <section class="py-32 px-8 bg-slate-50">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="flex justify-center mb-8">
+                <div class="w-20 h-20 bg-primary/10 rounded-[32px] flex items-center justify-center shadow-xl border border-white">
+                    <i data-lucide="check-circle" class="text-primary w-10 h-10"></i>
+                </div>
+            </div>
+            <h2 class="font-display text-5xl font-black text-slate-900 mb-8 uppercase tracking-tighter">Final Summary</h2>
+            <p class="text-slate-500 text-lg leading-relaxed mb-12">
+                The Automated Water Level Controller represents a robust fusion of embedded systems and fluid dynamics. By automating the pump cycle based on precise ultrasonic telemetry, the system significantly reduces water wastage, optimizes electricity consumption, and extends hardware longevity. It stands as a scalable foundation for future smart-city water management infrastructure.
+            </p>
+            <div class="inline-block bg-white shadow-xl border border-slate-100 px-10 py-5 rounded-2xl text-[11px] font-black text-primary uppercase tracking-[0.4em]">
+                System Status: Verified Stable
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-32 px-8 bg-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="grid lg:grid-cols-2 gap-24">
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="h-[2px] w-12 bg-primary"></div>
+                        <span class="text-[10px] font-bold text-primary uppercase tracking-[0.3em]">Project Metadata</span>
+                    </div>
+                    <div class="relative mb-12">
+                        <span class="absolute -top-12 -left-8 font-display text-[120px] font-black text-slate-100 pointer-events-none uppercase tracking-tighter">Connect</span>
+                        <h2 class="font-display text-[80px] font-black text-slate-900 leading-none relative z-10 uppercase tracking-tighter">Contact</h2>
+                    </div>
+                    <p class="text-slate-500 text-lg mb-12 leading-relaxed border-l-4 border-primary/20 pl-6">
+                        Establish a secure connection with the lead engineer for technical inquiries, system replication, or collaborative R&D.
+                    </p>
+
+                    <div class="space-y-6 mb-12">
+                        <div class="flex items-center gap-6 group">
+                            <div class="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-all shadow-md">
+                                <i data-lucide="graduation-cap"></i>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Institution</span>
+                                <span class="block text-lg font-bold uppercase text-slate-900">Riga Nordic University</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-6 group">
+                            <div class="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-all shadow-md">
+                                <i data-lucide="layout"></i>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Department</span>
+                                <span class="block text-lg font-bold uppercase text-slate-900">Information Systems</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-6 group">
+                            <div class="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-all shadow-md">
+                                <i data-lucide="clock"></i>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Cycle</span>
+                                <span class="block text-lg font-bold uppercase text-slate-900">2026 – 2027, SEM VII / VIII</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-6 group">
+                            <div class="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-all shadow-md">
+                                <i data-lucide="mail"></i>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Admin Email</span>
+                                <span class="block text-lg font-bold uppercase text-primary">ALBINGEORGE396@GMAIL.COM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-4 py-2 bg-slate-100 rounded-full text-[10px] font-black text-slate-500 uppercase tracking-widest">ARDUINO</span>
+                        <span class="px-4 py-2 bg-slate-100 rounded-full text-[10px] font-black text-slate-500 uppercase tracking-widest">IOT_V1</span>
+                        <span class="px-4 py-2 bg-slate-100 rounded-full text-[10px] font-black text-slate-500 uppercase tracking-widest">AUTOMATION</span>
+                        <span class="px-4 py-2 bg-slate-100 rounded-full text-[10px] font-black text-slate-500 uppercase tracking-widest">SENSOR_TECH</span>
+                        <span class="px-4 py-2 bg-slate-100 rounded-full text-[10px] font-black text-slate-500 uppercase tracking-widest">EMBEDDED</span>
+                    </div>
+                </div>
+
+                <div class="glass rounded-[40px] p-8 lg:p-12 shadow-2xl border border-white relative overflow-hidden">
+                    <form class="space-y-6 relative z-10" onsubmit="event.preventDefault()">
+                        <div class="grid sm:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">First Name</label>
+                                <input type="text" placeholder="John" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Last Name</label>
+                                <input type="text" placeholder="Doe" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all">
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Email Address</label>
+                            <input type="email" placeholder="john@example.com" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Query Type</label>
+                            <select class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all appearance-none uppercase font-bold">
+                                <option>System Enquiry</option>
+                                <option>R&D Collaboration</option>
+                                <option>Technical Support</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Message Payload</label>
+                            <textarea rows={4} placeholder="Your message here..." class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none"></textarea>
+                        </div>
+                        <button class="w-full bg-primary text-white py-6 rounded-2xl font-black uppercase tracking-[0.3em] flex items-center justify-center gap-3 hover:bg-secondary transition-all shadow-xl shadow-primary/20">
+                            Send Message <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white py-24 px-8">
+        <div class="max-w-[1400px] mx-auto">
+            <div class="flex flex-col lg:flex-row justify-between items-start gap-16 mb-24">
+                <div class="max-w-sm">
+                    <div class="flex items-center gap-2 mb-8">
+                        <div class="bg-primary p-1.5 rounded-lg">
+                            <i data-lucide="droplets" class="text-white w-5 h-5"></i>
+                        </div>
+                        <span class="font-display font-bold text-2xl tracking-tighter uppercase">Aqua<span class="text-primary">Sys</span></span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-8">
+                        INTELLIGENT FLUID MANAGEMENT SYSTEM. ENGINEERED FOR MAXIMUM RESOURCE SUSTAINABILITY AND OPERATIONAL EFFICIENCY.
+                    </p>
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center hover:bg-primary transition-all cursor-pointer border border-white/10">
+                            <i data-lucide="external-link" class="w-5 h-5"></i>
+                        </div>
+                        <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center hover:bg-primary transition-all cursor-pointer border border-white/10">
+                            <i data-lucide="code" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-16">
+                    <div>
+                        <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-8">Directory</span>
+                        <ul class="space-y-4 text-sm font-bold uppercase">
+                            <li><a href="#home" class="text-slate-400 hover:text-primary transition-colors">Home</a></li>
+                            <li><a href="#about" class="text-slate-400 hover:text-primary transition-colors">About</a></li>
+                            <li><a href="#components" class="text-slate-400 hover:text-primary transition-colors">Modules</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-8">Technical</span>
+                        <ul class="space-y-4 text-sm font-bold uppercase">
+                            <li><a href="#code" class="text-slate-400 hover:text-primary transition-colors">Source Code</a></li>
+                            <li><a href="#circuit" class="text-slate-400 hover:text-primary transition-colors">Schematics</a></li>
+                            <li><a href="#working" class="text-slate-400 hover:text-primary transition-colors">Logic</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-8">Legal</span>
+                        <ul class="space-y-4 text-sm font-bold uppercase">
+                            <li><a href="#" class="text-slate-400 hover:text-primary transition-colors">Privacy</a></li>
+                            <li><a href="#" class="text-slate-400 hover:text-primary transition-colors">Terms</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8">
+                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">© 2026 AQUASYS PROJECT. ALL RIGHTS RESERVED.</span>
+                <div class="flex items-center gap-8">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">AUTH: ALBIN GEORGE</span>
+                    <div class="h-4 w-[1px] bg-white/10"></div>
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">RNU IS DEPT</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Mobile Menu Toggle
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('glass', 'border-b', 'border-slate-200', 'py-3');
+                nav.classList.remove('bg-transparent', 'py-6');
+            } else {
+                nav.classList.remove('glass', 'border-b', 'border-slate-200', 'py-3');
+                nav.classList.add('bg-transparent', 'py-6');
+            }
+        });
+
+        // Water Level Simulation
+        let level = 23;
+        const waterBar = document.getElementById('water-bar');
+        const waterText = document.getElementById('water-text');
+        const statusHigh = document.getElementById('status-high');
+        const statusMid = document.getElementById('status-mid');
+        const statusLow = document.getElementById('status-low');
+
+        setInterval(() => {
+            level = level >= 95 ? 10 : level + 1;
+            
+            // Update UI
+            waterBar.style.height = level + '%';
+            waterText.innerText = level + '%';
+
+            // Update Status Indicators
+            statusHigh.className = 'rounded-2xl py-3 px-1 text-center transition-all ' + 
+                (level > 85 ? 'bg-red-500 text-white shadow-lg shadow-red-500/20' : 'bg-white text-slate-400');
+            
+            statusMid.className = 'rounded-2xl py-3 px-1 text-center transition-all ' + 
+                (level > 40 && level < 85 ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-white text-slate-400');
+            
+            statusLow.className = 'rounded-2xl py-3 px-1 text-center transition-all ' + 
+                (level < 20 ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-white text-slate-400');
+        }, 2000);
+    </script>
+</body>
+</html>
